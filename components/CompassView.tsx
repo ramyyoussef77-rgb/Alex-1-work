@@ -1,0 +1,71 @@
+
+import React, { useState } from 'react';
+import QueryForm from './QueryForm';
+import ResponseCard from './ResponseCard';
+import { UserType, Settings } from '../types';
+import { useAppDispatch, useAppSelector } from '../store/hooks';
+import { fetchGenerativeResponse, fetchHistoricalContext, selectCompass } from '../store/slices/compassSlice';
+
+interface CompassViewProps {
+    settings: Settings;
+}
+
+const CompassView: React.FC<CompassViewProps> = ({ settings }) => {
+    const dispatch = useAppDispatch();
+    const { response, loading, error, isFromCache } = useAppSelector(selectCompass);
+    const [query, setQuery] = useState('');
+    const [userType, setUserType] = useState<UserType>(UserType.Tourist);
+
+    const handleSubmit = () => {
+        if (!query.trim()) return;
+        dispatch(fetchGenerativeResponse({ query, userType, settings }));
+    };
+
+    const handleFollowUpSubmit = (followUpQuery: string) => {
+        setQuery(followUpQuery);
+        dispatch(fetchGenerativeResponse({ query: followUpQuery, userType, settings }));
+    };
+
+    const handleDiscoverNearby = () => {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const { latitude, longitude } = position.coords;
+                    setQuery(`Tell me about what's near latitude ${latitude.toFixed(4)}, longitude ${longitude.toFixed(4)}.`);
+                    dispatch(fetchHistoricalContext({ latitude, longitude, settings }));
+                },
+                (geoError) => {
+                    console.error('Geolocation Error:', geoError);
+                    dispatch({ type: 'compass/fetch/rejected', error: { message: `Geolocation failed: ${geoError.message}` } });
+                }
+            );
+        } else {
+            dispatch({ type: 'compass/fetch/rejected', error: { message: "Geolocation is not supported by your browser." } });
+        }
+    };
+
+    return (
+        <>
+            <QueryForm
+                query={query}
+                setQuery={setQuery}
+                userType={userType}
+                setUserType={setUserType}
+                onSubmit={handleSubmit}
+                onDiscoverNearby={handleDiscoverNearby}
+                isLoading={loading}
+            />
+            {(response || loading || error) && (
+                <ResponseCard
+                    response={response}
+                    isLoading={loading}
+                    error={error}
+                    isFromCache={isFromCache}
+                    onFollowUpClick={handleFollowUpSubmit}
+                />
+            )}
+        </>
+    );
+};
+
+export default CompassView;

@@ -1,11 +1,15 @@
 
-import React, { useState, useEffect } from 'react';
+import React, { useEffect } from 'react';
 import RoomSuggestionCard from './RoomSuggestionCard';
 import DiscussionStarterCard from './DiscussionStarterCard';
-import { RoomSuggestion, DiscussionStarter } from '../types';
-import { fetchRoomSuggestions } from '../services/socialGraphService';
-import { fetchTrendingTopics } from '../services/trendingTopicsService';
+import { RoomSuggestion } from '../types';
 import TrendingIcon from './icons/TrendingIcon';
+import { useAppDispatch, useAppSelector } from '../store/hooks';
+import { fetchCommunityData, selectCommunity } from '../store/slices/communitySlice';
+
+interface CommunityViewProps {
+  onJoinRoom: (room: RoomSuggestion) => void;
+}
 
 const RoomCardSkeleton: React.FC = () => (
     <div className="bg-white/50 backdrop-blur-sm p-6 rounded-lg shadow-md border-l-4 border-gray-300 animate-pulse">
@@ -27,39 +31,13 @@ const TopicSkeleton: React.FC = () => (
     </div>
 )
 
-interface CommunityViewProps {
-  onJoinRoom: (room: RoomSuggestion) => void;
-}
-
 const CommunityView: React.FC<CommunityViewProps> = ({ onJoinRoom }) => {
-    const [suggestions, setSuggestions] = useState<RoomSuggestion[]>([]);
-    const [topics, setTopics] = useState<DiscussionStarter[]>([]);
-    const [isLoading, setIsLoading] = useState<boolean>(true);
-    const [error, setError] = useState<string | null>(null);
+    const dispatch = useAppDispatch();
+    const { suggestions, topics, loading, error } = useAppSelector(selectCommunity);
 
     useEffect(() => {
-        const loadCommunityData = async () => {
-            setIsLoading(true);
-            setError(null);
-            try {
-                // Fetch both room suggestions and trending topics in parallel
-                const [suggestionsResponse, topicsResponse] = await Promise.all([
-                    fetchRoomSuggestions('user_123'),
-                    fetchTrendingTopics()
-                ]);
-
-                setSuggestions(suggestionsResponse.room_suggestions);
-                setTopics(topicsResponse.discussion_starters);
-
-            } catch (err) {
-                setError('Could not load community data. Please try again later.');
-                console.error(err);
-            } finally {
-                setIsLoading(false);
-            }
-        };
-        loadCommunityData();
-    }, []);
+        dispatch(fetchCommunityData('user_123'));
+    }, [dispatch]);
 
     return (
         <div className="w-full flex flex-col gap-8">
@@ -81,28 +59,33 @@ const CommunityView: React.FC<CommunityViewProps> = ({ onJoinRoom }) => {
                     <TrendingIcon className="w-6 h-6" />
                     What's Buzzing in Alex?
                 </h3>
-                {isLoading && (
+                {loading && (
                     Array.from({ length: 3 }).map((_, index) => <TopicSkeleton key={index} />)
                 )}
-                {!isLoading && !error && topics.map((starter) => (
+                {!loading && !error && topics.length > 0 && topics.map((starter) => (
                     <DiscussionStarterCard key={starter.topic} starter={starter} />
                 ))}
+                 {!loading && !error && topics.length === 0 && !loading && (
+                    <div className="text-center p-4 bg-white/60 rounded-lg text-sm">
+                        <p className="text-dark-accent">No trending topics right now.</p>
+                    </div>
+                )}
             </div>
 
             {/* Room Suggestions Section */}
             <div className="flex flex-col gap-4">
                 <h3 className="text-2xl font-serif font-bold text-sea-blue">Suggested Rooms</h3>
-                {isLoading && (
+                {loading && (
                     Array.from({ length: 3 }).map((_, index) => <RoomCardSkeleton key={index} />)
                 )}
-                {!isLoading && !error && suggestions.map(suggestion => (
+                {!loading && !error && suggestions.length > 0 && suggestions.map(suggestion => (
                     <RoomSuggestionCard 
                         key={suggestion.suggested_room_name} 
                         suggestion={suggestion} 
                         onJoinRoom={onJoinRoom}
                     />
                 ))}
-                {!isLoading && !error && suggestions.length === 0 && (
+                {!loading && !error && suggestions.length === 0 && (
                     <div className="text-center p-8 bg-white/60 rounded-lg">
                         <p className="text-dark-accent">No community suggestions available right now. Check back later!</p>
                     </div>

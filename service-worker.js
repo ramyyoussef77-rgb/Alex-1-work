@@ -1,17 +1,51 @@
-const CACHE_NAME = 'alexandria-compass-cache-v1';
+
+const CACHE_NAME = 'alexandria-compass-cache-v2'; // Incremented cache version
 const urlsToCache = [
   '/',
   '/index.html',
   '/index.tsx',
+  '/manifest.json',
+  '/vite.svg',
+  '/types.ts',
   '/App.tsx',
+  // Hooks
+  '/hooks/useSettings.ts',
+  // Services
+  '/services/myAlexService.ts',
+  // Components
+  '/components/BottomNav.tsx',
+  '/components/ChatView.tsx',
+  '/components/CommunityView.tsx',
+  '/components/DiscussionStarterCard.tsx',
+  '/components/EventCard.tsx',
+  '/components/EventFilter.tsx',
+  '/components/EventsView.tsx',
   '/components/Footer.tsx',
   '/components/Header.tsx',
+  '/components/HistoricalEras.tsx',
+  '/components/InsightsCarousel.tsx',
   '/components/QueryForm.tsx',
   '/components/ResponseCard.tsx',
+  '/components/RoomSuggestionCard.tsx',
+  '/components/SafetyNetView.tsx',
+  '/components/SettingsView.tsx',
+  '/components/ToggleSwitch.tsx',
+  // Icons
+  '/components/icons/BackIcon.tsx',
+  '/components/icons/BellIcon.tsx',
+  '/components/icons/CalendarIcon.tsx',
   '/components/icons/CompassIcon.tsx',
-  '/services/geminiService.ts',
-  '/types.ts',
-  '/vite.svg',
+  '/components/icons/InsightIcon.tsx',
+  '/components/icons/LocationIcon.tsx',
+  '/components/icons/PulseIcon.tsx',
+  '/components/icons/SettingsIcon.tsx',
+  '/components/icons/ShieldIcon.tsx',
+  '/components/icons/ThumbsDownIcon.tsx',
+  '/components/icons/ThumbsUpIcon.tsx',
+  '/components/icons/TimeIcon.tsx',
+  '/components/icons/TrendingIcon.tsx',
+  '/components/icons/UsersIcon.tsx',
+  // CDNs
   'https://cdn.tailwindcss.com'
 ];
 

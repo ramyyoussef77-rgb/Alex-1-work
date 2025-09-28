@@ -1,13 +1,19 @@
 
-import { useState, useEffect, useCallback } from 'react';
-import { Settings, Language, DetailLevel, CulturalContext } from '../types';
+import { useState, useCallback } from 'react';
+import { Settings, NotificationSettings } from '../types';
 
-const SETTINGS_KEY = 'alex-compass-settings-v1';
+const SETTINGS_KEY = 'alex-compass-settings-v2'; // increment version for new shape
 
 const defaultSettings: Settings = {
   language: 'en',
   detailLevel: 'Detailed',
   culturalContext: 'Subtle',
+  notificationSettings: {
+      enabled: true,
+      emergency: true,
+      events: true,
+      community: false,
+  },
 };
 
 export const useSettings = () => {
@@ -15,7 +21,16 @@ export const useSettings = () => {
     try {
       const storedSettings = localStorage.getItem(SETTINGS_KEY);
       if (storedSettings) {
-        return { ...defaultSettings, ...JSON.parse(storedSettings) };
+        const parsed = JSON.parse(storedSettings);
+        // Deep merge to ensure new settings keys are added
+        return {
+            ...defaultSettings,
+            ...parsed,
+            notificationSettings: {
+                ...defaultSettings.notificationSettings,
+                ...(parsed.notificationSettings || {}),
+            }
+        };
       }
     } catch (error) {
       console.error("Failed to parse settings from localStorage", error);

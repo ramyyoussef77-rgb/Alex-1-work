@@ -1,5 +1,8 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
+import { Provider } from 'react-redux';
+import { store } from './store/store';
+import { ServiceProvider } from './store/serviceContext';
 import App from './App';
 
 if ('serviceWorker' in navigator) {
@@ -22,6 +25,10 @@ if (!rootElement) {
 const root = ReactDOM.createRoot(rootElement);
 root.render(
   <React.StrictMode>
-    <App />
+    <Provider store={store}>
+      <ServiceProvider>
+        <App />
+      </ServiceProvider>
+    </Provider>
   </React.StrictMode>
 );

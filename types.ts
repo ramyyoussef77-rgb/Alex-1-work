@@ -1,18 +1,37 @@
 
-
 export enum UserType {
   Tourist = 'Tourist',
   Local = 'Local Resident',
   Expat = 'Expat',
 }
 
+// Represents the rich, detailed event data from the Predictive Event Calendar workflow
 export interface PredictedEvent {
-  id: string;
+  event_id: string; // Critical for keys and feedback
   title: string;
-  date: string;
-  location: string;
-  description:string;
-  confidence: number;
+  predicted_date: string;
+  predicted_time: string;
+  venue: string;
+  event_type: string;
+  confidence_score: number;
+  reasoning: string;
+  weather_dependency: 'high' | 'medium' | 'low';
+  cultural_significance: string;
+  preparation_suggestions: string[];
+}
+
+// Represents the pattern insights from the Predictive Event Calendar workflow
+export interface PatternInsights {
+  detected_trends: string[];
+  seasonal_factors: string[];
+  cultural_calendar_influences: string[];
+}
+
+// Represents the full response from the predictive events endpoint
+export interface PredictedEventsResponse {
+  validated_events: PredictedEvent[];
+  pattern_insights: PatternInsights;
+  success?: boolean; // Optional success flag
 }
 
 export interface CulturalResponse {
@@ -37,12 +56,13 @@ export interface HistoricalEraDetail {
 // Represents the full JSON response from the n8n historical context webhook
 export interface HistoricalContextResponse {
   success: boolean;
+  error?: string;
   historical_context: string;
   location_info: LocationInfo;
   metadata: {
     user_language: string;
-    time_of_day: string;
-    generated_at: string;
+    time_of_day?: string;
+    generated_at?: string;
     coordinates: {
       latitude: number;
       longitude: number;
@@ -89,11 +109,42 @@ export type Language = 'en' | 'ar';
 export type DetailLevel = 'Concise' | 'Detailed';
 export type CulturalContext = 'Subtle' | 'Explicit';
 
+export interface NotificationSettings {
+    enabled: boolean;
+    emergency: boolean;
+    events: boolean;
+    community: boolean;
+}
+
 export interface Settings {
   language: Language;
   detailLevel: DetailLevel;
   culturalContext: CulturalContext;
+  notificationSettings: NotificationSettings;
 }
 
 // --- Feedback Types ---
 export type FeedbackType = 'accurate' | 'inaccurate';
+
+// --- Safety Net Types ---
+export type CityAlertLevel = 'Normal' | 'Advisory' | 'Emergency';
+export type EmergencyServiceType = 'Hospital' | 'Police' | 'Fire Department';
+
+export interface EmergencyService {
+  id: string;
+  type: EmergencyServiceType;
+  name: string;
+  address: string;
+  phone: string;
+  lat: number;
+  lng: number;
+}
+
+export interface SafetyNetResponse {
+  success: boolean;
+  alertLevel: CityAlertLevel;
+  alertMessage: string;
+  safetyTips: string[];
+  emergencyServices: EmergencyService[];
+  lastUpdated: string;
+}

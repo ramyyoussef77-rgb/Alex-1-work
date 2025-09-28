@@ -4,8 +4,9 @@ import CompassIcon from './icons/CompassIcon';
 import PulseIcon from './icons/PulseIcon';
 import UsersIcon from './icons/UsersIcon';
 import SettingsIcon from './icons/SettingsIcon';
+import ShieldIcon from './icons/ShieldIcon';
 
-type View = 'compass' | 'pulse' | 'community' | 'settings';
+type View = 'compass' | 'pulse' | 'community' | 'settings' | 'safety';
 
 interface BottomNavProps {
   currentView: View;
@@ -38,7 +39,7 @@ const NavButton: React.FC<{
 const BottomNav: React.FC<BottomNavProps> = ({ currentView, setView }) => {
   return (
     <nav className="fixed bottom-0 left-0 right-0 h-20 bg-white/80 backdrop-blur-lg shadow-[0_-5px_20px_-5px_rgba(0,0,0,0.1)] border-t border-white/40">
-      <div className="container mx-auto h-full flex justify-center items-center gap-4 md:gap-8">
+      <div className="container mx-auto h-full flex justify-around items-center">
         <NavButton
           label="Compass"
           icon={<CompassIcon className="w-6 h-6" />}
@@ -56,6 +57,12 @@ const BottomNav: React.FC<BottomNavProps> = ({ currentView, setView }) => {
           icon={<UsersIcon className="w-6 h-6" />}
           isActive={currentView === 'community'}
           onClick={() => setView('community')}
+        />
+        <NavButton
+          label="Safety Net"
+          icon={<ShieldIcon className="w-6 h-6" />}
+          isActive={currentView === 'safety'}
+          onClick={() => setView('safety')}
         />
         <NavButton
           label="Settings"
