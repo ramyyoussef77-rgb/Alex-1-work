@@ -1,6 +1,3 @@
-
-
-
 import React from 'react';
 import { CulturalResponse } from '../types';
 import HistoricalEras from './HistoricalEras';
@@ -16,11 +13,11 @@ interface ResponseCardProps {
 const ResponseCard: React.FC<ResponseCardProps> = ({ response, isLoading, error, isFromCache, onFollowUpClick }) => {
   if (isLoading) {
     return (
-      <div className="w-full bg-white/50 backdrop-blur-sm p-8 rounded-lg shadow-md border border-white/30 animate-pulse">
-        <div className="h-4 bg-gray-300 rounded w-1/4 mb-4"></div>
-        <div className="h-4 bg-gray-300 rounded w-full mb-2"></div>
-        <div className="h-4 bg-gray-300 rounded w-full mb-2"></div>
-        <div className="h-4 bg-gray-300 rounded w-3/4"></div>
+      <div className="historical-context-card w-full bg-white/50 backdrop-blur-sm p-8 rounded-lg shadow-md border border-white/30">
+        <div className="skeleton skeleton-text w-1/4 mb-4" style={{height: '24px'}}></div>
+        <div className="skeleton skeleton-text w-full"></div>
+        <div className="skeleton skeleton-text w-full"></div>
+        <div className="skeleton skeleton-text w-3/4"></div>
       </div>
     );
   }
@@ -60,7 +57,7 @@ const ResponseCard: React.FC<ResponseCardProps> = ({ response, isLoading, error,
   };
 
   return (
-    <div className="w-full bg-white/80 backdrop-blur-md p-8 rounded-lg shadow-lg border border-white/40">
+    <div className="historical-context-card w-full bg-white/80 backdrop-blur-md p-8 rounded-lg shadow-lg border border-white/40">
        <h2 className="text-2xl font-serif font-bold text-sea-blue mb-4">Compass Reading:</h2>
        {isFromCache && (
           <div className="mb-4 p-3 bg-light-blue/50 border border-highlight rounded-md text-sm text-sea-blue" role="status">

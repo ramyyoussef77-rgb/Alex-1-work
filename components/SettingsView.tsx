@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { Settings } from '../types';
 import BellIcon from './icons/BellIcon';
@@ -62,7 +61,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({ settings, setSettings }) =>
         <p className="text-dark-accent/80">Personalize your Alexandria Cultural Compass experience.</p>
       </div>
 
-      <div className="w-full bg-white/60 backdrop-blur-sm p-8 rounded-lg shadow-md border border-white/30">
+      <div className="settings-card w-full bg-white/60 backdrop-blur-sm p-8 rounded-lg shadow-md border border-white/30">
         <SettingOption
           label="Language Preference"
           options={['en', 'ar'] as const}
@@ -83,7 +82,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({ settings, setSettings }) =>
         />
       </div>
 
-      <div className="w-full bg-white/60 backdrop-blur-sm p-8 rounded-lg shadow-md border border-white/30">
+      <div className="settings-card w-full bg-white/60 backdrop-blur-sm p-8 rounded-lg shadow-md border border-white/30" style={{ animationDelay: '0.2s'}}>
         <h3 className="text-lg font-bold text-sea-blue mb-4 flex items-center gap-2">
             <BellIcon className="w-5 h-5" />
             Notification Preferences

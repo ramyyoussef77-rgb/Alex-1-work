@@ -1,4 +1,3 @@
-
 import React, { useEffect } from 'react';
 import { SafetyNetResponse, EmergencyServiceType } from '../types';
 import ShieldIcon from './icons/ShieldIcon';
@@ -14,7 +13,7 @@ const AlertLevelIndicator: React.FC<{ level: SafetyNetResponse['alertLevel']; me
   const styles = levelStyles[level];
 
   return (
-    <div className={`w-full ${styles.bg} border-l-4 ${styles.border} ${styles.text} p-4 rounded-lg`} role="alert">
+    <div className={`alert w-full ${styles.bg} border-l-4 ${styles.border} ${styles.text} p-4 rounded-lg`} role="alert">
       <div className="flex items-center">
         <ShieldIcon className={`w-6 h-6 mr-3 ${styles.iconColor}`} />
         <div>
@@ -42,14 +41,14 @@ const SafetyNetView: React.FC = () => {
 
     if (loading) {
         return (
-            <div className="w-full flex flex-col gap-6 animate-pulse">
+            <div className="w-full flex flex-col gap-6">
                 <div className="text-center">
-                    <div className="h-8 bg-gray-300 rounded w-1/2 mx-auto mb-2"></div>
-                    <div className="h-4 bg-gray-300 rounded w-3/4 mx-auto"></div>
+                    <div className="skeleton skeleton-text h-8 w-1/2 mx-auto mb-2"></div>
+                    <div className="skeleton skeleton-text h-4 w-3/4 mx-auto"></div>
                 </div>
-                <div className="h-20 bg-gray-300 rounded-lg"></div>
-                <div className="h-4 bg-gray-300 rounded w-1/3 mb-2"></div>
-                <div className="h-40 bg-gray-300 rounded-lg"></div>
+                <div className="skeleton h-20 rounded-lg"></div>
+                <div className="skeleton skeleton-text h-6 w-1/3 mb-2"></div>
+                <div className="skeleton h-40 rounded-lg"></div>
             </div>
         );
     }

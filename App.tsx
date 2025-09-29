@@ -3,22 +3,26 @@ import React, { useState, useEffect } from 'react';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import EventsView from './components/EventsView';
-import CommunityView from './components/CommunityView';
 import BottomNav from './components/BottomNav';
-import ChatView from './components/ChatView';
 import SettingsView from './components/SettingsView';
 import SafetyNetView from './components/SafetyNetView';
 import CompassView from './components/CompassView';
-import { RoomSuggestion } from './types';
+import OfflineHistoricalBrowser from './components/OfflineHistoricalBrowser';
+import CommunityChatView from './components/CommunityChatView';
 import { useSettings } from './hooks/useSettings';
+import { offlineManager } from './store/store';
+import { RealTimeChatManager } from './services/chatManager';
+import { useAppSelector } from './store/hooks';
+import { selectUser } from './store/slices/userSlice';
 
-type View = 'compass' | 'pulse' | 'community' | 'settings' | 'safety';
+type View = 'compass' | 'pulse' | 'community' | 'library' | 'safety' | 'settings';
 
 const App: React.FC = () => {
   const [view, setView] = useState<View>('compass');
-  const [selectedRoom, setSelectedRoom] = useState<RoomSuggestion | null>(null);
   const { settings, setSettings } = useSettings();
   const [isOnline, setIsOnline] = useState(navigator.onLine);
+  const [chatManager, setChatManager] = useState<RealTimeChatManager | null>(null);
+  const { id: userId } = useAppSelector(selectUser);
   
   useEffect(() => {
     const handleOnline = () => setIsOnline(true);
@@ -26,20 +30,22 @@ const App: React.FC = () => {
 
     window.addEventListener('online', handleOnline);
     window.addEventListener('offline', handleOffline);
+    
+    // Initialize and manage chat manager instance
+    if (userId) {
+        const manager = new RealTimeChatManager(userId);
+        setChatManager(manager);
+
+        return () => {
+            manager.destroy();
+        };
+    }
 
     return () => {
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
     };
-  }, []);
-
-  const handleJoinRoom = (room: RoomSuggestion) => {
-    setSelectedRoom(room);
-  };
-
-  const handleLeaveRoom = () => {
-    setSelectedRoom(null);
-  };
+  }, [userId]);
 
   const renderContent = () => {
     switch (view) {
@@ -48,7 +54,9 @@ const App: React.FC = () => {
       case 'pulse':
         return <EventsView />;
       case 'community':
-        return <CommunityView onJoinRoom={handleJoinRoom} />;
+        return chatManager ? <CommunityChatView chatManager={chatManager} /> : <div>Loading Community...</div>;
+      case 'library':
+        return <OfflineHistoricalBrowser offlineManager={offlineManager} isOffline={!isOnline} />;
       case 'safety':
         return <SafetyNetView />;
       case 'settings':
@@ -67,11 +75,7 @@ const App: React.FC = () => {
           <Footer />
         </div>
       </main>
-      {selectedRoom ? (
-        <ChatView room={selectedRoom} onLeave={handleLeaveRoom} />
-      ) : (
-        <BottomNav currentView={view} setView={setView} />
-      )}
+      <BottomNav currentView={view} setView={setView} />
     </div>
   );
 };

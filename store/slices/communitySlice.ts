@@ -2,7 +2,8 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../store';
 import { RoomSuggestion, DiscussionStarter } from '../../types';
-import { MyAlexBackendService } from '../../services/myAlexService';
+import { SocialGraphService } from '../../services/socialGraphService';
+import { TrendingTopicsService } from '../../services/trendingTopicsService';
 
 interface CommunityData {
     suggestions: RoomSuggestion[];
@@ -21,16 +22,22 @@ const initialState: CommunityState = {
   error: null,
 };
 
+interface ThunkExtraArgument {
+    socialGraph: SocialGraphService;
+    trendingTopics: TrendingTopicsService;
+}
+
 // Async Thunk
 export const fetchCommunityData = createAsyncThunk<
   CommunityData,
-  string, // userId
-  { extra: { service: MyAlexBackendService } }
->('community/fetchData', async (userId, { extra: { service } }) => {
+  void, // No argument needed, userId comes from state
+  { extra: ThunkExtraArgument; state: RootState }
+>('community/fetchData', async (_, { extra: { socialGraph, trendingTopics }, getState }) => {
+    const { user } = getState();
     // Fetch in parallel for better performance
     const [suggestionsResponse, topicsResponse] = await Promise.all([
-        service.getRoomSuggestions(userId),
-        service.getTrendingTopics()
+        socialGraph.getRoomSuggestions(user.id),
+        trendingTopics.getTrendingTopics()
     ]);
     return {
         suggestions: suggestionsResponse.room_suggestions || [],

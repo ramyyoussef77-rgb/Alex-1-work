@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { PredictedEvent, FeedbackType } from '../types';
 import CalendarIcon from './icons/CalendarIcon';
@@ -28,7 +27,8 @@ const EventCard: React.FC<EventCardProps> = ({ event }) => {
     if (feedbackSent || isSubmitting) return;
     setIsSubmitting(true);
     try {
-      await dispatch(sendEventFeedback({ eventId: event.event_id, userId: 'user_123', feedbackType: type })).unwrap();
+      // The thunk now gets userId from the state, so we don't need to pass it here.
+      await dispatch(sendEventFeedback({ eventId: event.event_id, feedbackType: type })).unwrap();
       setFeedbackSent(type);
     } catch (error) {
       console.error("Failed to send feedback", error);
@@ -39,7 +39,7 @@ const EventCard: React.FC<EventCardProps> = ({ event }) => {
   };
 
   return (
-    <div className="bg-white/80 backdrop-blur-md p-6 rounded-lg shadow-lg border border-white/40 transform hover:-translate-y-1 transition-transform duration-300">
+    <div className="event-prediction-card bg-white/80 backdrop-blur-md p-6 rounded-lg shadow-lg border border-white/40 transition-shadow duration-300">
       <div className="flex justify-between items-start">
         <h3 className="text-xl font-bold font-serif text-sea-blue mb-2 pr-2">{event.title}</h3>
         <div

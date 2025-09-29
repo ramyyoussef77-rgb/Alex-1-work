@@ -19,11 +19,11 @@ const Header: React.FC<HeaderProps> = ({ isOnline }) => {
         </div>
         <div 
           className={`flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold transition-colors ${
-            isOnline ? 'bg-green-500/80 text-white' : 'bg-red-500/80 text-white'
+            isOnline ? 'bg-green-500/20 text-white' : 'bg-red-500/20 text-white'
           }`}
           title={isOnline ? 'You are connected to the internet' : 'You are offline. Some features may be limited.'}
         >
-          <span className={`w-2 h-2 rounded-full ${isOnline ? 'bg-white' : 'bg-white animate-pulse'}`}></span>
+          <span className={`status-dot ${isOnline ? 'online' : 'offline'}`}></span>
           <span>{isOnline ? 'Online' : 'Offline'}</span>
         </div>
       </div>

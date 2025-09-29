@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { RoomSuggestion } from '../types';
 import UsersIcon from './icons/UsersIcon';
@@ -13,7 +12,7 @@ const RoomSuggestionCard: React.FC<RoomSuggestionCardProps> = ({ suggestion, onJ
     const cardColor = isInterestBased ? 'border-highlight' : 'border-green-500';
 
   return (
-    <div className={`bg-white/80 backdrop-blur-md p-6 rounded-lg shadow-lg border-l-4 ${cardColor} transform hover:-translate-y-1 transition-transform duration-300`}>
+    <div className={`suggestion-card bg-white/80 backdrop-blur-md p-6 rounded-lg shadow-lg border-l-4 ${cardColor} transition-shadow duration-300`}>
       <div className="flex justify-between items-start mb-2">
         <h3 className="text-xl font-bold font-serif text-sea-blue">{suggestion.suggested_room_name}</h3>
         <div 
@@ -35,7 +34,7 @@ const RoomSuggestionCard: React.FC<RoomSuggestionCardProps> = ({ suggestion, onJ
 
       <button
         onClick={() => onJoinRoom(suggestion)}
-        className="w-full bg-highlight text-white font-bold py-3 px-4 rounded-lg hover:bg-sea-blue transition-colors duration-300"
+        className="button-ripple w-full bg-highlight text-white font-bold py-3 px-4 rounded-lg hover:bg-sea-blue transition-colors duration-300"
       >
         Join Room
       </button>

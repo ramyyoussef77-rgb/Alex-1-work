@@ -4,7 +4,7 @@ import QueryForm from './QueryForm';
 import ResponseCard from './ResponseCard';
 import { UserType, Settings } from '../types';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
-import { fetchGenerativeResponse, fetchHistoricalContext, selectCompass } from '../store/slices/compassSlice';
+import { fetchGenerativeResponse, fetchHistoricalContext, selectCompass, fetchVisualAnalysis } from '../store/slices/compassSlice';
 
 interface CompassViewProps {
     settings: Settings;
@@ -24,6 +24,7 @@ const CompassView: React.FC<CompassViewProps> = ({ settings }) => {
     const handleFollowUpSubmit = (followUpQuery: string) => {
         setQuery(followUpQuery);
         dispatch(fetchGenerativeResponse({ query: followUpQuery, userType, settings }));
+        window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
     const handleDiscoverNearby = () => {
@@ -36,12 +37,17 @@ const CompassView: React.FC<CompassViewProps> = ({ settings }) => {
                 },
                 (geoError) => {
                     console.error('Geolocation Error:', geoError);
-                    dispatch({ type: 'compass/fetch/rejected', error: { message: `Geolocation failed: ${geoError.message}` } });
+                    dispatch({ type: 'compass/fetchHistorical/rejected', error: { message: `Geolocation failed: ${geoError.message}` } });
                 }
             );
         } else {
-            dispatch({ type: 'compass/fetch/rejected', error: { message: "Geolocation is not supported by your browser." } });
+            dispatch({ type: 'compass/fetchHistorical/rejected', error: { message: "Geolocation is not supported by your browser." } });
         }
+    };
+
+    const handleAnalyzeImage = (imageData: string, mimeType: string) => {
+        setQuery(''); // Clear text query when analyzing an image
+        dispatch(fetchVisualAnalysis({ imageData, mimeType, settings }));
     };
 
     return (
@@ -53,6 +59,7 @@ const CompassView: React.FC<CompassViewProps> = ({ settings }) => {
                 setUserType={setUserType}
                 onSubmit={handleSubmit}
                 onDiscoverNearby={handleDiscoverNearby}
+                onAnalyzeImage={handleAnalyzeImage}
                 isLoading={loading}
             />
             {(response || loading || error) && (

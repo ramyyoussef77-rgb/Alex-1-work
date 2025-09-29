@@ -1,12 +1,14 @@
 
+
 import React from 'react';
 import CompassIcon from './icons/CompassIcon';
 import PulseIcon from './icons/PulseIcon';
 import UsersIcon from './icons/UsersIcon';
 import SettingsIcon from './icons/SettingsIcon';
 import ShieldIcon from './icons/ShieldIcon';
+import BookIcon from './icons/BookIcon';
 
-type View = 'compass' | 'pulse' | 'community' | 'settings' | 'safety';
+type View = 'compass' | 'pulse' | 'community' | 'library' | 'safety' | 'settings';
 
 interface BottomNavProps {
   currentView: View;
@@ -57,6 +59,12 @@ const BottomNav: React.FC<BottomNavProps> = ({ currentView, setView }) => {
           icon={<UsersIcon className="w-6 h-6" />}
           isActive={currentView === 'community'}
           onClick={() => setView('community')}
+        />
+        <NavButton
+          label="Library"
+          icon={<BookIcon className="w-6 h-6" />}
+          isActive={currentView === 'library'}
+          onClick={() => setView('library')}
         />
         <NavButton
           label="Safety Net"

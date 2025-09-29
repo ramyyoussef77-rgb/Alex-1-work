@@ -2,7 +2,7 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../store';
 import { SafetyNetResponse } from '../../types';
-import { MyAlexBackendService } from '../../services/myAlexService';
+import { SafetyNetService } from '../../services/safetyNetService';
 
 interface SafetyState {
   data: SafetyNetResponse | null;
@@ -16,13 +16,17 @@ const initialState: SafetyState = {
   error: null,
 };
 
+interface ThunkExtraArgument {
+    safety: SafetyNetService;
+}
+
 // Async Thunk
 export const fetchSafetyData = createAsyncThunk<
   SafetyNetResponse,
   void,
-  { extra: { service: MyAlexBackendService } }
->('safety/fetchData', async (_, { extra: { service } }) => {
-  return service.getSafetyNetData();
+  { extra: ThunkExtraArgument }
+>('safety/fetchData', async (_, { extra: { safety } }) => {
+  return safety.getSafetyNetData();
 });
 
 const safetySlice = createSlice({

@@ -2,7 +2,8 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../store';
 import { PredictedEvent, PatternInsights, FeedbackType, PredictedEventsResponse } from '../../types';
-import { MyAlexBackendService } from '../../services/myAlexService';
+import { EventService } from '../../services/eventService';
+import { FeedbackService } from '../../services/feedbackService';
 
 type ConfidenceFilter = 'all' | 'high' | 'medium';
 
@@ -22,21 +23,27 @@ const initialState: PulseState = {
   filter: 'all',
 };
 
+interface ThunkExtraArgument {
+    events: EventService;
+    feedback: FeedbackService;
+}
+
 // Async Thunks
 export const fetchPulseData = createAsyncThunk<
   PredictedEventsResponse,
   void,
-  { extra: { service: MyAlexBackendService } }
->('pulse/fetchData', async (_, { extra: { service } }) => {
-  return service.getPredictedEvents();
+  { extra: ThunkExtraArgument }
+>('pulse/fetchData', async (_, { extra: { events } }) => {
+  return events.getPredictedEvents();
 });
 
 export const sendEventFeedback = createAsyncThunk<
-  { success: boolean },
-  { eventId: string; userId: string; feedbackType: FeedbackType },
-  { extra: { service: MyAlexBackendService } }
->('pulse/sendFeedback', async (args, { extra: { service } }) => {
-  return service.sendEventFeedback(args.eventId, args.userId, args.feedbackType);
+  { success: boolean; queued?: boolean },
+  { eventId: string; feedbackType: FeedbackType },
+  { extra: ThunkExtraArgument; state: RootState }
+>('pulse/sendFeedback', async (args, { extra: { feedback }, getState }) => {
+  const { user } = getState();
+  return feedback.sendEventFeedback(args.eventId, user.id, args.feedbackType);
 });
 
 
@@ -65,15 +72,15 @@ const pulseSlice = createSlice({
     });
 
     // sendEventFeedback
-    builder.addCase(sendEventFeedback.pending, (state) => {
-        // Optionally handle feedback submission loading state
-    });
     builder.addCase(sendEventFeedback.fulfilled, (state, action) => {
-        console.log('Feedback sent successfully:', action.payload);
+        if(action.payload.queued) {
+            console.log('Feedback queued successfully.');
+        } else {
+            console.log('Feedback sent successfully.');
+        }
     });
     builder.addCase(sendEventFeedback.rejected, (state, action) => {
         console.error('Feedback submission failed:', action.error.message);
-        // Optionally handle feedback submission error state
     });
   },
 });

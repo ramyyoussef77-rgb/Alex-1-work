@@ -4,18 +4,18 @@ import EventCard from './EventCard';
 import EventFilter, { ConfidenceFilter } from './EventFilter';
 import InsightsCarousel from './InsightsCarousel';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
-import { fetchPulseData, selectPulse } from '../store/slices/pulseSlice';
+import { fetchPulseData, selectPulse, setFilter } from '../store/slices/pulseSlice';
 import { useSettings } from '../hooks/useSettings';
 
 const EventCardSkeleton: React.FC = () => (
-    <div className="bg-white/50 backdrop-blur-sm p-6 rounded-lg shadow-md border border-white/30 animate-pulse">
+    <div className="event-prediction-card bg-white/50 backdrop-blur-sm p-6 rounded-lg shadow-md border border-white/30">
         <div className="flex justify-between items-start mb-3">
-            <div className="h-5 bg-gray-300 rounded w-3/5"></div>
-            <div className="h-5 bg-gray-300 rounded-full w-12"></div>
+            <div className="skeleton skeleton-text w-3/5" style={{ height: '20px' }}></div>
+            <div className="skeleton w-12 h-5 rounded-full"></div>
         </div>
-        <div className="h-4 bg-gray-300 rounded w-1/2 mb-4"></div>
-        <div className="h-3 bg-gray-300 rounded w-full mb-2"></div>
-        <div className="h-3 bg-gray-300 rounded w-4/5"></div>
+        <div className="skeleton skeleton-text w-1/2 mb-4"></div>
+        <div className="skeleton skeleton-text w-full"></div>
+        <div className="skeleton skeleton-text w-4/5"></div>
     </div>
 );
 
@@ -36,9 +36,8 @@ const EventsView: React.FC = () => {
         }).sort((a, b) => new Date(a.predicted_date).getTime() - new Date(b.predicted_date).getTime());
     }, [events, filter]);
 
-    const setFilter = (newFilter: ConfidenceFilter) => {
-        // In a real app, this would dispatch an action to update the filter in the Redux store
-        console.log("Filter functionality would be handled by a Redux action.", newFilter);
+    const handleSetFilter = (newFilter: ConfidenceFilter) => {
+        dispatch(setFilter(newFilter));
     };
 
     return (
@@ -50,7 +49,7 @@ const EventsView: React.FC = () => {
             
             {insights && <InsightsCarousel insights={insights} />}
             
-            {!loading && !error && <EventFilter currentFilter={filter} setFilter={setFilter} />}
+            {!loading && !error && <EventFilter currentFilter={filter} setFilter={handleSetFilter} />}
 
             {loading && (
                 Array.from({ length: 3 }).map((_, index) => <EventCardSkeleton key={index} />)
